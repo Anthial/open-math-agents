@@ -3,25 +3,15 @@ import OMAReductions.R_BealConjecture_beal_conjecture_R2_H3_R1_H2_R1
 -- Reduction BealConjecture.beal_conjecture.R2.H3.R1.H2.R1.H1.R1 of step BealConjecture.beal_conjecture.R2.H3.R1.H2.R1.H1
 -- Credit: @Anthial
 
-/-! The positive-difference leaf splits into the published global classification
-(Bruin, "On Powers as Sums of Two Cubes", https://link.springer.com/chapter/10.1007/10722028_9:
-the primitive integer solutions of x^3 + y^3 = z^5 have |z| = 1) and the
-elementary gap fact that v^3 + 1 is never a positive cube.
+/-! Bruin, "On Powers as Sums of Two Cubes", Theorem 2 (p. 170), shows that
+a primitive integer solution of x^3 + y^3 = z^5 has a zero coordinate.
+If z ≠ 0, one cube base is zero and coprimality forces |z| = 1.
+See https://doi.org/10.1007/10722028_9.
 
-The main derivation is complete here: from u^3 = v^3 + w^5 with u.Coprime v, the
-triple (u, -v, w) is a primitive solution of x^3 + y^3 = z^5 by a divisibility
-argument (any common divisor of w with u or v divides 1), so the classification
-forces w = 1, and the gap fact then closes the equation. -/
+Apply this corollary to (u, -v, w), using w ≠ 0 from the parent leaf.
+Then w = 1, and the gap between consecutive positive cubes closes the proof. -/
 
 namespace OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H2_R1_H1_R1
-
-/-- Bruin's classification: every primitive integer solution of
-x^3 + y^3 = z^5 has |z| = 1. -/
-def H1 : Prop := ∀ x y z : ℤ, IsCoprime x y → IsCoprime x z → IsCoprime y z →
-    x ^ 3 + y ^ 3 = z ^ 5 → z.natAbs = 1
-
-/-- The gap fact: v^3 + 1 lies strictly between consecutive positive cubes. -/
-def H2 : Prop := ∀ u v : ℕ, v ≠ 0 → u ^ 3 ≠ v ^ 3 + 1
 
 private theorem gap_cube (v : ℕ) (hv : v ≠ 0) : v ^ 3 + 1 < (v + 1) ^ 3 := by
   have h : (v + 1) ^ 3 = v ^ 3 + 3 * v ^ 2 + 3 * v + 1 := by ring
@@ -83,6 +73,13 @@ private theorem coprime_wv {u v w : ℕ} (hcruv : u.Coprime v)
   have hpu : p ∣ u := Nat.Prime.dvd_of_dvd_pow hp h
   exact (Nat.Prime.not_coprime_iff_dvd.mpr ⟨p, hp, hpu, hpv⟩) hcruv
 
+/-- Corollary of Bruin's Theorem 2 for primitive solutions with z ≠ 0. -/
+def H1 : Prop := ∀ x y z : ℤ, IsCoprime x y → IsCoprime x z → IsCoprime y z →
+    z ≠ 0 → x ^ 3 + y ^ 3 = z ^ 5 → z.natAbs = 1
+
+/-- The gap fact: v^3 + 1 lies strictly between consecutive positive cubes. -/
+def H2 : Prop := ∀ u v : ℕ, v ≠ 0 → u ^ 3 ≠ v ^ 3 + 1
+
 theorem main : H1 → H2 → OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H2_R1.H1 := by
   intro hclass hgap u v w hu hv hw hcruv heq
   have hvu : IsCoprime (u : ℤ) (v : ℤ) := hcruv.isCoprime
@@ -95,14 +92,8 @@ theorem main : H1 → H2 → OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H2_R1
   have heqZ : (u : ℤ) ^ 3 + (-(v : ℤ)) ^ 3 = (w : ℤ) ^ 5 := by
     have heqZ' : (u : ℤ) ^ 3 = (v : ℤ) ^ 3 + (w : ℤ) ^ 5 := by exact_mod_cast heq
     linear_combination heqZ'
-  have hzw : (w : ℤ).natAbs = 1 := hclass (u : ℤ) (-(v : ℤ)) (w : ℤ) hneg huw hnegw heqZ
-  have hw1 : w = 1 := by
-    have h2 : (w : ℤ) = 1 ∨ (w : ℤ) = -1 := Int.natAbs_eq_iff.mp hzw
-    rcases h2 with h | h
-    · exact_mod_cast h
-    · exfalso
-      have : (w : ℤ) ≥ 0 := by exact_mod_cast Nat.zero_le w
-      linarith
+  have hwZ : (w : ℤ) ≠ 0 := by exact_mod_cast hw
+  have hw1 : w = 1 := hclass (u : ℤ) (-(v : ℤ)) (w : ℤ) hneg huw hnegw hwZ heqZ
   subst hw1
   exact hgap u v hv (by simpa using heq)
 
